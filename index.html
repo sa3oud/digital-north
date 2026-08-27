@@ -78,6 +78,11 @@
     <link rel="canonical" href="https://northdigital.nl">
     
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+
+    <!-- Typography: Space Grotesk (display), Inter (body), JetBrains Mono (data/labels) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         // Load functions immediately
         function showPage(page) {
@@ -103,25 +108,110 @@
             --secondary-black: #1a1a1a;
             --accent-blue: #16213e;
             --dark-blue: #18283E;
-            --gold: #a10286;
+            --gold: #E31C87;
+            --gold-dark: #A6136B;
+            --status-ok: #2FE6A6;
             --white: #ffffff;
             --grey-400: #6b6b6b;
+            --status-bar-h: 2.25rem;
+            --font-display: 'Space Grotesk', -apple-system, sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
         }
         html {
             scroll-behavior: smooth;
         }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+            font-family: var(--font-body);
             line-height: 1.6;
             color: #333;
             background: var(--primary-black);
             overflow-x: hidden;
             overflow-y: auto;
         }
+        /* ========== ACCESSIBILITY / MOTION ========== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible,
+        [onclick]:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 3px;
+        }
+        /* ========== LIVE STATUS BAR ========== */
+        .status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--status-bar-h);
+            z-index: 1005;
+            background: #050506;
+            border-bottom: 1px solid rgba(227, 28, 135, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .status-bar-left,
+        .status-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        .status-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--status-ok);
+            box-shadow: 0 0 0 0 rgba(47, 230, 166, 0.6);
+            animation: statusPulse 2.2s ease-out infinite;
+            flex-shrink: 0;
+        }
+        @keyframes statusPulse {
+            0% { box-shadow: 0 0 0 0 rgba(47, 230, 166, 0.55); }
+            70% { box-shadow: 0 0 0 6px rgba(47, 230, 166, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(47, 230, 166, 0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .status-dot { animation: none; }
+        }
+        .status-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        .status-item strong {
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 600;
+        }
+        .status-sep {
+            color: rgba(255, 255, 255, 0.25);
+        }
+        @media (max-width: 640px) {
+            .status-bar { padding: 0 1rem; font-size: 0.62rem; gap: 0.75rem; }
+            .status-loc, .status-sla, .status-sep { display: none; }
+        }
         /* ========== LOGO ========== */
         .logo-container {
             position: fixed;
-            top: 1.5rem;
+            top: calc(var(--status-bar-h) + 1.5rem);
             left: 2rem;
             z-index: 1002;
             transition: all 0.3s ease;
@@ -149,7 +239,7 @@
         /* ========== DESKTOP NAVIGATION ========== */
         .desktop-nav {
             position: fixed;
-            top: 2rem;
+            top: calc(var(--status-bar-h) + 2rem);
             right: 12rem;
             z-index: 1002;
             display: flex;
@@ -160,10 +250,11 @@
         .desktop-nav a {
             color: var(--white);
             text-decoration: none;
-            font-size: 0.95rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
             font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.1em;
             transition: all 0.3s ease;
             position: relative;
             padding: 0.5rem 0;
@@ -190,7 +281,7 @@
         
         .emergency-contact {
             position: fixed;
-            top: 2rem;
+            top: calc(var(--status-bar-h) + 2rem);
             right: 2rem;
             z-index: 1003;
             display: flex;
@@ -218,14 +309,15 @@
         .emergency-contact a {
             color: var(--white);
             text-decoration: none;
-            font-size: 1rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
         }
         /* ========== HAMBURGER MENU ========== */
         .hamburger-btn {
             position: fixed;
-            top: 2rem;
+            top: calc(var(--status-bar-h) + 2rem);
             right: 2rem;
             z-index: 1002;
             width: 50px;
@@ -297,8 +389,9 @@
         }
         .mobile-nav-links a {
             color: var(--white);
-            font-size: 2.5rem;
-            font-weight: 300;
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 600;
             text-decoration: none;
             transition: all 0.3s ease;
             display: inline-block;
@@ -309,11 +402,12 @@
         }
         /* ========== FULL PAGE BACKGROUND WRAPPER ========== */
         .full-page-bg {
-            position: absolute;
+            position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh; /* accounts for mobile browser chrome (address bar) so nothing is left uncovered */
             z-index: 0;
         }
         .full-page-bg video,
@@ -342,6 +436,7 @@
         /* ========== HERO SLIDER ========== */
         .hero-slider-wrapper {
             height: 100vh;
+            height: 100dvh; /* accounts for mobile browser chrome (address bar) so nothing is left uncovered */
             position: relative;
         }
         #homePage .hero-slider-wrapper {
@@ -424,18 +519,19 @@
         .slide-text h1,
         .slide-text h2 {
             color: var(--white);
-            font-size: 2.5rem;
-            font-weight: 200;
-            line-height: 1.3;
+            font-family: var(--font-display);
+            font-size: 2.75rem;
+            font-weight: 600;
+            line-height: 1.15;
             margin-bottom: 1.5rem;
             letter-spacing: -0.02em;
         }
         .slide-text p {
-            color: var(--white);
-            font-size: 1.2rem;
-            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+            font-family: var(--font-body);
+            font-size: 1.15rem;
+            line-height: 1.7;
             margin-bottom: 2.5rem;
-            opacity: 0.95;
             font-weight: 300;
         }
         .slide-buttons {
@@ -446,16 +542,16 @@
         .btn {
             padding: 1rem 2.5rem;
             border: none;
-            font-size: 1rem;
+            font-size: 0.85rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
             text-decoration: none;
             display: inline-block;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             border-radius: 0;
-            font-family: inherit;
+            font-family: var(--font-mono);
             box-shadow: none;
             position: relative;
             overflow: hidden;
@@ -480,8 +576,8 @@
             border: 2px solid var(--gold);
         }
         .btn-primary:hover {
-            background: #8a0270;
-            border-color: #8a0270;
+            background: var(--gold-dark);
+            border-color: var(--gold-dark);
         }
         .btn-secondary {
             background: transparent;
@@ -493,6 +589,17 @@
             background: var(--white);
             color: var(--primary-black);
             border-color: var(--white);
+        }
+        .btn-tertiary {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+        .btn-tertiary:hover {
+            color: var(--white);
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.05);
         }
         /* Swiper Pagination */
         .swiper-pagination {
@@ -530,15 +637,18 @@
         }
         .about-header h1 {
             color: var(--white);
-            font-size: 4.5rem;
-            font-weight: 200;
+            font-family: var(--font-display);
+            font-size: 4rem;
+            font-weight: 600;
+            line-height: 1.1;
             letter-spacing: -0.02em;
             margin-bottom: 1.5rem;
             animation: slideInRight 1s cubic-bezier(0.4, 0, 0.2, 1);
         }
         .about-header p {
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.85);
+            font-family: var(--font-body);
+            font-size: 1.2rem;
             max-width: 700px;
             font-weight: 300;
             line-height: 1.7;
@@ -552,16 +662,18 @@
         }
         .about-text h2 {
             color: var(--white);
-            font-size: 2.8rem;
-            font-weight: 300;
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 600;
             margin-bottom: 2.5rem;
             letter-spacing: -0.01em;
             animation: slideInRight 1s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
         }
         .about-text p {
             color: rgba(255, 255, 255, 0.85);
-            font-size: 1.15rem;
-            line-height: 1.9;
+            font-family: var(--font-body);
+            font-size: 1.1rem;
+            line-height: 1.85;
             margin-bottom: 1.8rem;
             animation: slideInRight 1s cubic-bezier(0.4, 0, 0.2, 1) 0.4s both;
         }
@@ -608,17 +720,20 @@
             background: rgba(161, 2, 134, 0.15);
         }
         .stat-number {
-            font-size: 4rem;
-            font-weight: 200;
+            font-family: var(--font-mono);
+            font-size: 3.25rem;
+            font-weight: 700;
             color: var(--white);
             display: block;
             margin-bottom: 0.75rem;
+            letter-spacing: -0.02em;
         }
         .stat-label {
-            font-size: 0.85rem;
-            color: rgba(255, 255, 255, 0.7);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.65);
             text-transform: uppercase;
-            letter-spacing: 0.15em;
+            letter-spacing: 0.13em;
             font-weight: 500;
         }
         /* ========== SERVICES SECTION ========== */
@@ -676,9 +791,12 @@
         }
         .service-category {
             color: var(--white);
-            font-size: 1.1rem;
-            font-weight: 400;
-            margin-bottom: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            margin-bottom: 0.9rem;
             opacity: 0.85;
         }
         .service-section:hover .service-category {
@@ -687,10 +805,12 @@
         }
         .service-title {
             color: var(--white);
-            font-size: 2.5rem;
-            font-weight: 500;
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 600;
             margin-bottom: 2rem;
             line-height: 1.2;
+            letter-spacing: -0.01em;
         }
         .service-section:hover .service-title {
             color: var(--gold);
@@ -704,7 +824,9 @@
             padding: 0.7rem 1.2rem;
             background: rgba(24, 40, 62, 0.5);
             color: var(--white);
+            font-family: var(--font-body);
             font-size: 0.85rem;
+            font-weight: 300;
             transition: all 0.3s ease;
             border: 1px solid rgba(255, 255, 255, 0.2);
         }
@@ -766,12 +888,15 @@
             align-items: start;
         }
         .contact-form-info h2 {
-            font-size: 2.5rem;
-            font-weight: 300;
+            font-family: var(--font-display);
+            font-size: 2.25rem;
+            font-weight: 600;
             color: var(--white);
             margin-bottom: 1.5rem;
+            letter-spacing: -0.01em;
         }
         .contact-form-info p {
+            font-family: var(--font-body);
             font-size: 1.1rem;
             color: rgba(255, 255, 255, 0.8);
             line-height: 1.8;
@@ -791,7 +916,8 @@
         .contact-phone-wrapper a {
             color: var(--white);
             text-decoration: none;
-            font-size: 1.3rem;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
             font-weight: 600;
             padding-left: 1.5rem;
             border-left: 3px solid var(--gold);
@@ -806,8 +932,9 @@
             border: 1px solid rgba(161, 2, 134, 0.2);
         }
         .contact-form-wrapper h3 {
-            font-size: 1.5rem;
-            font-weight: 500;
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 600;
             color: var(--white);
             margin-bottom: 2rem;
         }
@@ -822,12 +949,13 @@
         }
         .form-group label {
             display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--white);
-            margin-bottom: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.75);
+            margin-bottom: 0.6rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
         }
         .form-group input,
         .form-group select,
@@ -850,7 +978,7 @@
         .form-group textarea:focus {
             outline: none;
             border-color: var(--gold);
-            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+            box-shadow: 0 0 0 3px rgba(227, 28, 135, 0.18);
             background: rgba(255, 255, 255, 0.08);
         }
         .form-group textarea {
@@ -872,7 +1000,7 @@
             border-radius: 0;
         }
         .form-submit:hover {
-            background: #c203a0;
+            background: var(--gold-dark);
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(161, 2, 134, 0.3);
         }
@@ -882,9 +1010,11 @@
         }
         .locations-header h2 {
             color: var(--white);
-            font-size: 3rem;
-            font-weight: 300;
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            font-weight: 600;
             margin-bottom: 1rem;
+            letter-spacing: -0.01em;
         }
         .locations-header p {
             color: rgba(255, 255, 255, 0.85);
@@ -925,7 +1055,8 @@
         }
         .location-card h3 {
             color: var(--white);
-            font-size: 2rem;
+            font-family: var(--font-display);
+            font-size: 1.8rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
         }
@@ -936,7 +1067,10 @@
         }
         .location-subtitle {
             color: var(--gold) !important;
-            font-size: 0.9rem !important;
+            font-family: var(--font-mono);
+            font-size: 0.75rem !important;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
             margin-top: 1.5rem !important;
             font-weight: 500;
         }
@@ -962,10 +1096,12 @@
         }
         .footer-column h4 {
             color: var(--white);
-            font-size: 1rem;
-            font-weight: 500;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
             margin-bottom: 2rem;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.1em;
         }
         .footer-column ul {
             list-style: none;
@@ -1060,36 +1196,43 @@
             background: var(--gold);
             color: var(--white);
             padding: 0.4rem 1rem;
-            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.1em;
             margin-bottom: 1rem;
         }
         .pricing-header {
             margin-bottom: 1.5rem;
         }
         .pricing-title {
-            font-size: 1.8rem;
-            font-weight: 300;
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 600;
             color: var(--white);
             margin-bottom: 0.5rem;
         }
         .pricing-subtitle {
+            font-family: var(--font-body);
             font-size: 0.9rem;
             color: rgba(255, 255, 255, 0.6);
         }
         .pricing-price {
-            font-size: 3rem;
-            font-weight: 200;
+            font-family: var(--font-mono);
+            font-size: 2.75rem;
+            font-weight: 700;
             color: var(--gold);
             margin: 1.5rem 0;
             display: flex;
             align-items: baseline;
             gap: 0.5rem;
+            letter-spacing: -0.02em;
         }
         .pricing-price span {
-            font-size: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 400;
             color: rgba(255, 255, 255, 0.6);
         }
         .pricing-features {
@@ -1099,6 +1242,8 @@
         }
         .pricing-features li {
             color: rgba(255, 255, 255, 0.8);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
             padding: 0.75rem 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
@@ -1126,6 +1271,75 @@
             font-size: 0.9rem;
             margin: 0;
             font-weight: 500;
+        }
+        /* ========== INFO / GUARANTEE PANELS ========== */
+        .info-panel {
+            margin-top: 4rem;
+            padding: 3rem;
+            background: rgba(161, 2, 134, 0.08);
+            border: 1px solid rgba(227, 28, 135, 0.3);
+        }
+        .info-panel-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .info-panel-header h3 {
+            color: var(--white);
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .info-panel-header p {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 1.05rem;
+        }
+        .info-panel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+            color: rgba(255, 255, 255, 0.9);
+        }
+        .info-panel-grid h4 {
+            color: var(--gold);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+        .info-panel-grid ul {
+            list-style: none;
+            padding: 0;
+        }
+        .info-panel-grid li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .info-panel-grid li:last-child {
+            border-bottom: none;
+        }
+        .guarantee-panel {
+            margin-top: 3rem;
+            text-align: center;
+            padding: 2.5rem 2rem;
+            border: 1px solid var(--gold);
+            background: rgba(161, 2, 134, 0.08);
+        }
+        .guarantee-panel h3 {
+            color: var(--white);
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .guarantee-panel p {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
         }
         /* External Link Indicator */
         a[target="_blank"]::after {
@@ -1166,7 +1380,7 @@
             }
             .logo-container {
                 left: 2rem;
-                top: 1.5rem;
+                top: calc(var(--status-bar-h) + 1.5rem);
             }
             .logo-container img {
                 height: 100px;
@@ -1223,13 +1437,13 @@
             }
             
             .hamburger-btn {
-                top: 2rem;
+                top: calc(var(--status-bar-h) + 2rem);
                 right: 2rem;
                 width: 45px;
                 height: 45px;
             }
             .logo-container {
-                top: 1.5rem;
+                top: calc(var(--status-bar-h) + 1.5rem);
                 left: 1.5rem;
             }
             .logo-container img {
@@ -1314,11 +1528,11 @@
             .hamburger-btn {
                 width: 40px;
                 height: 40px;
-                top: 1.5rem;
+                top: calc(var(--status-bar-h) + 1.5rem);
                 right: 1rem;
             }
             .logo-container {
-                top: 1.2rem;
+                top: calc(var(--status-bar-h) + 1.2rem);
                 left: 1rem;
             }
             .logo-container img {
@@ -1459,11 +1673,11 @@
                 height: 65px;
             }
             .logo-container {
-                top: 1rem;
+                top: calc(var(--status-bar-h) + 1rem);
                 left: 1rem;
             }
             .hamburger-btn {
-                top: 1.2rem;
+                top: calc(var(--status-bar-h) + 1.2rem);
                 right: 1rem;
                 width: 40px;
                 height: 40px;
@@ -1504,7 +1718,7 @@
             .hamburger-btn {
                 width: 38px;
                 height: 38px;
-                top: 1rem;
+                top: calc(var(--status-bar-h) + 1rem);
                 right: 1rem;
             }
             .hamburger-btn span {
@@ -1514,7 +1728,7 @@
                 height: 55px;
             }
             .logo-container {
-                top: 1rem;
+                top: calc(var(--status-bar-h) + 1rem);
                 left: 1rem;
             }
             .mobile-nav-links a {
@@ -1590,6 +1804,19 @@
     </style>
 </head>
 <body>
+    <!-- Live status strip -->
+    <div class="status-bar">
+        <div class="status-bar-left">
+            <span class="status-item"><span class="status-dot" aria-hidden="true"></span><strong>On call</strong></span>
+            <span class="status-sep status-loc">/</span>
+            <span class="status-item status-loc">Warmenhuizen, NL</span>
+        </div>
+        <div class="status-bar-right">
+            <span class="status-item status-sla">Avg. response <strong>&lt;2h</strong></span>
+            <span class="status-sep">/</span>
+            <span class="status-item" id="statusClock">--:--:--</span>
+        </div>
+    </div>
     <!-- SEO Hidden Content -->
     <div class="seo-hidden">
         <h1>Incident Management & Infrastructure Solution for E-commerce | North Digital</h1>
@@ -1657,7 +1884,7 @@
                                 <p>E-commerce site crashed? Server down? We're your <strong>24/7 incident response team</strong>.</p>
                                 <div class="slide-buttons">
                                     <a href="#" onclick="showPage('services'); return false;" class="btn btn-primary">Our Services</a>
-                                    <a href="https://n8n.io" target="_blank" rel="noopener noreferrer" class="btn btn-primary">AI & Automation</a>
+                                    <a href="https://n8n.io" target="_blank" rel="noopener noreferrer" class="btn btn-tertiary">AI & Automation</a>
                                     <a href="#" onclick="showPage('contact'); return false;" class="btn btn-secondary">Get In Touch</a>
                                 </div>
                             </div>
@@ -2032,33 +2259,33 @@
                 </div>
                 
                 <!-- E-commerce Web Testing & QA -->
-                <div style="margin-top: 4rem; padding: 3rem; background: rgba(161, 2, 134, 0.1); border: 2px solid rgba(161, 2, 134, 0.3); border-radius: 8px;">
-                    <div style="text-align: center; margin-bottom: 2rem;">
-                        <h3 style="color: var(--white); font-size: 2rem; margin-bottom: 0.5rem;">E-commerce Web Testing & QA</h3>
-                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 1.1rem;">Catch bugs before your customers do</p>
+                <div class="info-panel">
+                    <div class="info-panel-header">
+                        <h3>E-commerce Web Testing & QA</h3>
+                        <p>Catch bugs before your customers do</p>
                     </div>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; color: rgba(255, 255, 255, 0.9);">
+                    <div class="info-panel-grid">
                         <div>
-                            <h4 style="color: var(--gold); margin-bottom: 0.75rem; font-size: 1.1rem;">What We Test</h4>
-                            <ul style="list-style: none; padding: 0;">
-                                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">✓ Checkout flows</li>
-                                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">✓ Payment gateways</li>
-                                <li style="padding: 0.5rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">✓ Mobile responsiveness</li>
-                                <li style="padding: 0.5rem 0;">✓ Cross-browser compatibility</li>
+                            <h4>What We Test</h4>
+                            <ul>
+                                <li>✓ Checkout flows</li>
+                                <li>✓ Payment gateways</li>
+                                <li>✓ Mobile responsiveness</li>
+                                <li>✓ Cross-browser compatibility</li>
                             </ul>
                         </div>
                         <div>
-                            <h4 style="color: var(--gold); margin-bottom: 0.75rem; font-size: 1.1rem;">Pricing</h4>
-                            <p style="font-size: 1.1rem; margin-bottom: 1rem;">Custom pricing based on platform complexity</p>
+                            <h4>Pricing</h4>
+                            <p style="font-size: 1.1rem; margin-bottom: 1rem; font-family: var(--font-body);">Custom pricing based on platform complexity</p>
                             <a href="#" onclick="showPage('contact'); return false;" class="btn btn-primary" style="display: inline-block;">Get a Quote</a>
                         </div>
                     </div>
                 </div>
                 
                 <!-- Guarantee -->
-                <div style="margin-top: 3rem; text-align: center; padding: 2rem; border: 2px solid var(--gold); background: rgba(161, 2, 134, 0.1);">
-                    <h3 style="color: var(--white); margin-bottom: 1rem;">Our Guarantee</h3>
-                    <p style="color: rgba(255, 255, 255, 0.9); max-width: 600px; margin: 0 auto;">
+                <div class="guarantee-panel">
+                    <h3>Our Guarantee</h3>
+                    <p>
                         Not happy with our service? Get a full refund within 30 days, no questions asked. 
                         We fix problems, or you don't pay.
                     </p>
@@ -2178,7 +2405,7 @@
                 <div class="footer-column">
                     <h4>North Digital</h4>
                     <ul>
-                        <li><a href="#" onclick="showPage('landing'); return false;">Home</a></li>
+                        <li><a href="#" onclick="showPage('home'); return false;">Home</a></li>
                         <li><a href="#" onclick="showPage('about'); return false;">About us</a></li>
                         <li><a href="#" onclick="showPage('services'); return false;">Services</a></li>
                         <li><a href="#" onclick="showPage('contact'); return false;">Contact</a></li>
@@ -2250,6 +2477,25 @@
                 loadPrevNext: true,
             },
         });
+
+        // Live local clock in the status bar (Europe/Amsterdam)
+        function updateStatusClock() {
+            const el = document.getElementById('statusClock');
+            if (!el) return;
+            const now = new Date();
+            const time = new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Europe/Amsterdam',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false
+            }).format(now);
+            const tzParts = new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Europe/Amsterdam', timeZoneName: 'short'
+            }).formatToParts(now);
+            const tz = (tzParts.find(p => p.type === 'timeZoneName') || {}).value || '';
+            el.textContent = time + ' ' + tz;
+        }
+        updateStatusClock();
+        setInterval(updateStatusClock, 1000);
     </script>
 </body>
 </html>
